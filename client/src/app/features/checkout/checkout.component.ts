@@ -245,7 +245,9 @@ export class CheckoutComponent {
       if (order) {
         this.stripeService.confirmationToken.set(undefined)
         this.cartService.deleteCart();
-        this.router.navigate(['orders', order.id]);
+        this.snackbar.success('Payment successful');
+        this.orderService.ordersResource.reload();
+        void this.router.navigate(['orders', order.id]);
       }
     } catch (error) {
       console.error('Error creating order:', error);

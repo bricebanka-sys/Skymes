@@ -44,7 +44,6 @@ export class OrderDetailedComponent {
       const order = this.orderResource.value();
       if (order && order.status === 'Payment Received' && !this.hasNotifiedSuccess) {
         this.hasNotifiedSuccess = true;
-        this.snackbar.success('Payment successful');
       }
     });
   }

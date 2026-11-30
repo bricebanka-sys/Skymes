@@ -16,7 +16,7 @@ builder.Services.AddControllers();
 // Enregistrement du StoreContext avec SQL Server
 builder.Services.AddDbContext<StoreContext>(opt =>
 {
-    opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+    opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
 // Enregistrement du repository avec une durée de vie "Scoped"
@@ -40,7 +40,7 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(config =>
                      ?? throw new InvalidOperationException("Cannot get Redis connection string.");
     
     // Configuration et connexion à Redis
-    var configuration = ConfigurationOptions.Parse(connString, true);
+    var configuration = ParseRedisConnectionString(connString);
     return ConnectionMultiplexer.Connect(configuration);
 });
 
@@ -55,6 +55,14 @@ builder.Services.AddIdentityApiEndpoints<AppUser>()
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 
+
+// Configuration du cookie d'application (pour Identity / cookie auth)
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.SameSite = SameSiteMode.None;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
+
 var app = builder.Build();
 
 
@@ -62,9 +70,14 @@ var app = builder.Build();
 // Pipeline de requêtes HTTP
 app.UseMiddleware<ExceptionMiddleware>();
 
+
+// Lecture des origines CORS depuis la configuration / variables d'environnement
+var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
+
 // Configuration CORS spécifique pour autoriser Angular (ports 4200 en HTTP et HTTPS)
 app.UseCors(x => x.AllowAnyHeader().AllowAnyMethod().AllowCredentials()
-    .WithOrigins("http://localhost:4200", "https://localhost:4200"));
+    .WithOrigins(corsOrigins));
 
 app.MapControllers();
 
@@ -91,3 +104,39 @@ catch (Exception ex)
 }
 
 app.Run();
+
+
+static ConfigurationOptions ParseRedisConnectionString( string connString)
+{
+    if (!connString.StartsWith("redis://"))
+    {
+        return ConfigurationOptions.Parse(connString, true);
+    }
+
+    var uri = new Uri(connString);
+    var options = new ConfigurationOptions
+    {
+        EndPoints = { { uri.Host, uri.Port } },
+        AbortOnConnectFail = false
+    };
+
+    if (!string.IsNullOrEmpty(uri.UserInfo))
+    {
+        var parts = uri.UserInfo.Split(':', 2);
+
+        if (parts.Length == 2)
+        {
+            if (!string.IsNullOrEmpty(parts[0]))
+            {
+                options.User = parts[0];
+            }
+            options.Password = parts[1];
+        }
+        else if (!string.IsNullOrEmpty(parts[0]))
+        {
+            options.Password = parts[0];
+        }
+    }
+
+    return options;
+}

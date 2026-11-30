@@ -5,5 +5,3 @@ export const environment = {
 
   stripePublicKey: 'pk_test_51UdqQtLarN5sFmaToJOFKEwjtNw2xj7RLLBMQzBrjcBIBmMA2CW7KO2aH4cMzTa58dFGuT6F4LinYUlhUal0daZS00FQzpRc6d'
 };
-
-// apiUrl: 'https://localhost:5001/api/'

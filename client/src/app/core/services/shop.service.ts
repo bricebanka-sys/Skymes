@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Pagination } from '../../shared/models/pagination';
 import { Product } from '../../shared/models/product';
 import { ShopParams } from '../../shared/models/shopParams';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root', // Indique que le service est un singleton disponible globalement
@@ -10,7 +11,7 @@ import { ShopParams } from '../../shared/models/shopParams';
 export class ShopService {
 
   private http = inject(HttpClient);
-  private baseUrl = 'https://localhost:5001/api/';
+  private baseUrl = environment.apiUrl;
 
   // Propriétés pour stocker l'état global des filtres dans le service singleton
   brands: string[] = [];

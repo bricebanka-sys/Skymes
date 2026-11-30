@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using System.Text.Json;
 using Core.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -10,10 +11,13 @@ public class StoreContextSeed
 
   public static async Task SeedAsync(StoreContext context)
     {
+
+        var path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+
         if (!context.Products.Any())
         {
             // Remonte d'un niveau depuis le dossier d'exécution pour trouver le fichier JSON
-            var productsData = await File.ReadAllTextAsync("../Infrastructure/Data/SeedData/products.json");
+            var productsData = await File.ReadAllTextAsync(Path.Combine(path!,"Data/SeedData/products.json"));
 
             var products = JsonSerializer.Deserialize<List<Product>>(productsData);
 
@@ -43,7 +47,7 @@ public class StoreContextSeed
 
         if (!context.DeliveryMethods.Any())
         {
-            var deliveryData = await File.ReadAllTextAsync("../Infrastructure/Data/SeedData/delivery.json");
+            var deliveryData = await File.ReadAllTextAsync(Path.Combine(path!,"Data/SeedData/delivery.json"));
             var methods = JsonSerializer.Deserialize<List<DeliveryMethod>>(deliveryData);
 
             if (methods is null) return;
