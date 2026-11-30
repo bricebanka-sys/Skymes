@@ -26,4 +26,14 @@ export class SnackbarService {
       panelClass: ['snackbar-success'] // Classe CSS personnalisée pour le style de succès
     });
   }
+
+
+  info(message: string) {
+    this.snackBar.open(message, 'Close', {
+      duration: 5000,
+      horizontalPosition: 'right',
+      verticalPosition: 'top',
+      panelClass: ['snackbar-info'] // Classe CSS personnalisée pour le style informatif
+    });
+  }
 }

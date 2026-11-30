@@ -170,7 +170,17 @@ export class StripeService {
       return submitResult;
     }
 
-    const result = await stripe.createConfirmationToken({ elements });
+    const result = await stripe.createConfirmationToken({ 
+      elements,
+      params: {
+        payment_method_data: {
+          billing_details: {
+            email: this.accountService.currentUser()?.email
+          }
+        }
+      }
+    });
+    
     if (result.error) {
       this.confirmationToken.set(undefined);
       return result;

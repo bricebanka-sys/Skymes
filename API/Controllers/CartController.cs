@@ -32,8 +32,6 @@ public class CartController(ICartService cartService) : BaseApiController
     {
         var result = await cartService.DeleteCartAsync(id);
 
-        if (!result) return BadRequest("Problem deleting cart.");
-
         return Ok();
     }
 

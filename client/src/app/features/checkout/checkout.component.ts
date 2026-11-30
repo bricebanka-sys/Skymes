@@ -17,8 +17,11 @@ import { CartService } from '../../core/services/cart.service';
 import { CurrencyPipe } from '@angular/common';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { StripeAddressElement, StripeError, StripePaymentElement } from '@stripe/stripe-js';
+import { OrderToCreate, PaymentSummary, ShippingAddress } from '../../shared/models/order.model';
+import { OrderService } from '../../services/order.service';
 
-
+// Type d'adresse de livraison attendu par OrderToCreate (évite tout conflit avec le type de Stripe)
+type OrderShippingAddress = OrderToCreate['shippingAddress'];
 
 export enum CheckoutStep {
   Address = 0,
@@ -51,8 +54,9 @@ export class CheckoutComponent {
   private stripeService = inject(StripeService);
   private snackbar = inject(SnackbarService);
   private router = inject(Router);
-  protected saveAddress = signal(false);
   private accountService = inject(AccountService);
+  private orderService = inject(OrderService)
+  protected saveAddress = signal(false);
   protected cartService = inject(CartService);
   protected addressComplete = signal(false);
   protected deliveryComplete = signal(false);
@@ -161,7 +165,16 @@ export class CheckoutComponent {
       const address = await this.getAddressFromStripeAddress();
 
       if (address) {
-        await firstValueFrom(this.accountService.updateAddress(address));
+        const accountAddress: Address = {
+          line1: address.line1,
+          line2: address.line2,
+          city: address.city,
+          state: address.state ?? '',
+          postalCode: address.postalCode,
+          country: address.country
+        };
+
+        await firstValueFrom(this.accountService.updateAddress(accountAddress));
       }
     }
 
@@ -203,10 +216,7 @@ export class CheckoutComponent {
       }
 
       if (result.paymentIntent?.status === 'succeeded') {
-        this.stripeService.confirmationToken.set(undefined);
-        this.cartService.deleteCart();
-        this.snackbar.success('Payment succeeded');
-        await this.router.navigateByUrl('/');
+        await this.createOrder();
         return;
       }
 
@@ -227,8 +237,26 @@ export class CheckoutComponent {
     }
   }
 
+  private async createOrder() {
+    try {
+      const orderModel = await this.createOrderModel();
+      const order = await firstValueFrom(this.orderService.createOrder(orderModel));
 
-  private async getAddressFromStripeAddress(): Promise<Address | null> {
+      if (order) {
+        this.stripeService.confirmationToken.set(undefined)
+        this.cartService.deleteCart();
+        this.router.navigate(['orders', order.id]);
+      }
+    } catch (error) {
+      console.error('Error creating order:', error);
+      this.cartService.forgetCart();
+      this.snackbar.info('Payment succeeded, order processing');
+      void this.router.navigateByUrl('/');
+    }
+  }
+
+
+  private async getAddressFromStripeAddress(): Promise< OrderShippingAddress | null> {
     const addressElement = this.stripeService.addressElementResource.value();
     if (!addressElement) return null;
 
@@ -238,6 +266,7 @@ export class CheckoutComponent {
     if (!address) return null;
 
     return {
+      name: result.value?.name ?? '',
       line1: address.line1 ?? '',
       line2: address.line2 || undefined,
       city: address.city ?? '',
@@ -246,5 +275,31 @@ export class CheckoutComponent {
       postalCode: address.postal_code ?? ''
     };
 
+  }
+
+  private async createOrderModel(): Promise<OrderToCreate> {
+    const cart = this.cartService.cart();
+    const shippingAddress = await this.getAddressFromStripeAddress();
+    const card = this.stripeService.confirmationToken()?.payment_method_preview?.card;
+
+    if (!cart?.id || !cart.deliveryMethodId || !card || !shippingAddress) {
+      throw new Error('Problem creating order');
+    }
+
+
+    
+
+    const paymentSummary: PaymentSummary = {
+      last4: +card.last4,
+      brand: card.brand,
+      expMonth: card.exp_month,
+      expYear: card.exp_year
+    };
+
+    return {
+      cartId: cart.id,
+      shippingAddress,
+      paymentSummary
+    };
   }
 }

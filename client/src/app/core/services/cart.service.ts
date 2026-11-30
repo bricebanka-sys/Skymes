@@ -138,13 +138,19 @@ export class CartService {
 
     this.http.delete(this.baseUrl + 'cart?id=' + cart.id).subscribe({
       next: () => {
-        localStorage.removeItem('cart_id');
-        this.cart.set(null);
+       this.forgetCart()
+      },
+      error: () => {
+        // Nettoie le panier localement même si le serveur retourne une erreur (ex. panier déjà supprimé)
+        this.forgetCart();
       }
     });
   }
 
-  
+  forgetCart() {
+    localStorage.removeItem('cart_id');
+    this.cart.set(null);
+  }
 
   // Logique d'ajout ou d'incrémentation de la quantité d'un article dans la liste
   private addOrUpdateItem(items: CartItem[], item: CartItem, quantity: number): CartItem[] {

@@ -1,0 +1,126 @@
+@if (orderResource.value(); as order) {
+  <mat-card class="mx-auto my-6 max-w-5xl rounded-xl border border-gray-200 bg-(--mat-sys-surface)! py-6 shadow-md sm:py-8 lg:mx-auto lg:px-6">
+    <mat-card-header class="flex flex-col items-center justify-center gap-2 px-4 text-center sm:flex-row sm:gap-3">
+      <span class="text-xl font-semibold sm:text-2xl md:text-3xl">
+        Order summary for #{{ order.id }}
+      </span>
+      <mat-chip
+        [ngClass]="{
+          'bg-green-100! text-green-900!': order.status === 'PaymentReceived',
+          'bg-amber-100! text-amber-900!': order.status === 'Pending'
+        }"
+      >
+        {{ order.status | splitCamelCase }}
+      </mat-chip>
+    </mat-card-header>
+
+    <mat-card-content class="mt-4 px-4 sm:px-6">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+        <!-- Facturation et livraison -->
+        <div class="space-y-2">
+          <h4 class="text-lg font-semibold">Billing and delivery info</h4>
+          <dl class="space-y-1 text-sm">
+            <dt class="font-medium text-gray-500">Shipping address</dt>
+            <dd class="font-light text-gray-700">
+              {{ order.shippingAddress.name }} —
+              {{ order.shippingAddress.line1 }}@if (order.shippingAddress.line2) {, {{ order.shippingAddress.line2 }}},
+              {{ order.shippingAddress.city }},
+              {{ order.shippingAddress.postalCode }},
+              {{ order.shippingAddress.country }}
+            </dd>
+          </dl>
+          <dl class="space-y-1 text-sm">
+            <dt class="font-medium text-gray-500">Payment info</dt>
+            <dd class="font-light text-gray-700">
+              {{ order.paymentSummary.brand | titlecase }} •••• {{ order.paymentSummary.last4 }} —
+              Exp: {{ order.paymentSummary.expMonth }}/{{ order.paymentSummary.expYear }}
+            </dd>
+          </dl>
+        </div>
+
+        <!-- Détails de commande -->
+        <div class="space-y-2">
+          <h4 class="text-lg font-semibold">Order details</h4>
+          <dl class="space-y-1 text-sm">
+            <dt class="font-medium text-gray-500">Buyer email</dt>
+            <dd class="font-light text-gray-700">{{ order.buyerEmail }}</dd>
+          </dl>
+          <dl class="space-y-1 text-sm">
+            <dt class="font-medium text-gray-500">Order date</dt>
+            <dd class="font-light text-gray-700">{{ order.orderDate | date: 'medium' }}</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Liste des articles commandés -->
+      <div class="mt-6 w-full overflow-x-auto rounded-lg border border-gray-200">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr class="text-left text-xs font-light uppercase tracking-wider text-gray-600">
+              <th scope="col" class="px-3 py-3 sm:px-6">Item</th>
+              <th scope="col" class="px-3 py-3 text-right sm:px-6">Price</th>
+              <th scope="col" class="px-3 py-3 text-right sm:px-6">Quantity</th>
+              <th scope="col" class="px-3 py-3 text-right sm:px-6">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            @for (item of order.orderItems; track item.productId) {
+              <tr class="text-sm">
+                <td class="px-3 py-3 sm:px-6">
+                  <div class="flex items-center gap-3">
+                    <img
+                      [src]="item.pictureUrl"
+                      [alt]="item.productName"
+                      class="h-10 w-10 shrink-0 rounded object-cover sm:h-12 sm:w-12"
+                    />
+                    <span class="font-medium text-gray-800">{{ item.productName }}</span>
+                  </div>
+                </td>
+                <td class="whitespace-nowrap px-3 py-3 text-right sm:px-6">
+                  {{ item.price | currency }}
+                </td>
+                <td class="whitespace-nowrap px-3 py-3 text-right sm:px-6">
+                  x{{ item.quantity }}
+                </td>
+                <td class="whitespace-nowrap px-3 py-3 text-right font-medium sm:px-6">
+                  {{ item.price * item.quantity | currency }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Récapitulatif des montants -->
+      <div class="mt-6 flex justify-end">
+        <dl class="w-full max-w-sm space-y-2 text-sm">
+          <div class="flex justify-between">
+            <dt class="text-gray-500">Subtotal</dt>
+            <dd class="font-medium">{{ order.subtotal | currency }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-gray-500">Discount</dt>
+            <dd class="text-base font-medium text-green-600">-{{ 0 | currency }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-gray-500">Delivery fee</dt>
+            <dd class="font-medium">{{ order.shippingPrice | currency }}</dd>
+          </div>
+          <div class="flex justify-between border-t border-gray-200 pt-2 text-base font-semibold">
+            <dt>Total</dt>
+            <dd>{{ order.total | currency }}</dd>
+          </div>
+        </dl>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions class="mt-6 flex flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <button mat-flat-button routerLink="/orders" class="w-full sm:w-auto">
+        Back to orders
+      </button>
+      <button mat-stroked-button routerLink="/shop" class="w-full sm:w-auto">
+        Continue shopping
+      </button>
+    </mat-card-actions>
+  </mat-card>
+}

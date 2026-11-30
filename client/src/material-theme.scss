@@ -106,3 +106,16 @@ body {
   border-top-color: #e5e7eb;
 }
 
+
+
+
+.snackbar-info { 
+  .mdc-snackbar__surface { 
+    background-color: #1565c0; 
+    color: #ffffff; 
+  } 
+ 
+  .mat-mdc-snack-bar-action { 
+    color: #bbdefb; 
+  } 
+}

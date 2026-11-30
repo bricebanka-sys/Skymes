@@ -1,6 +1,7 @@
 using System;
 using System.Text.Json;
 using Core.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Data;
 
@@ -19,6 +20,22 @@ public class StoreContextSeed
             if (products == null) return;
 
             context.Products.AddRange(products);
+
+            await context.SaveChangesAsync();
+        }
+
+
+        // Corrige les produits déjà en base dont PictureUrl pointe encore vers placeimg.com
+        var brokenProducts = await context.Products
+            .Where(p => p.PictureUrl != null && p.PictureUrl.Contains("placeimg.com"))
+            .ToListAsync();
+
+        if (brokenProducts.Count > 0)
+        {
+            foreach (var product in brokenProducts)
+            {
+                product.PictureUrl = "/images/products/placeholder.png";
+            }
 
             await context.SaveChangesAsync();
         }

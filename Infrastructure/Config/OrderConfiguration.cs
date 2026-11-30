@@ -24,6 +24,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
     builder.HasMany(x => x.OrderItems)
         .WithOne()
         .OnDelete(DeleteBehavior.Cascade);
+    builder.HasIndex(x => x.PaymentIntentId).IsUnique();
+    builder.Property(x => x.PaymentIntentId).IsRequired();
 
     builder.Property(x => x.OrderDate)
         .HasConversion(

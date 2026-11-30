@@ -6,3 +6,13 @@
   @apply mx-auto px-6;
 }
 
+.snackbar-info { 
+  .mdc-snackbar__surface { 
+    background-color: #1565c0; 
+    color: #ffffff; 
+  } 
+ 
+  .mat-mdc-snack-bar-action { 
+    color: #bbdefb; 
+  } 
+}

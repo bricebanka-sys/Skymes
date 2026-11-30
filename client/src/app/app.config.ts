@@ -1,5 +1,5 @@
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter, withViewTransitions } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
 import "zone.js"
 
 import { routes } from './app.routes';
@@ -31,9 +31,8 @@ registerLocaleData(localeFr);
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withViewTransitions()),
+    provideRouter(routes, withViewTransitions(), withComponentInputBinding()),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideHttpClient(), // Enregistrement du client HTTP
     provideHttpClient(withInterceptors([errorInterceptor, loadingInterceptor, authInterceptor])), // Enregistrement de l'intercepteur global
 
     { provide: LOCALE_ID, useValue: 'de-DE' },

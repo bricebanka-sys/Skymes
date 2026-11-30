@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [Authorize]
-public class OrdersController(ICartService cartService, IUnitOfWork unit) : BaseApiController
+public class OrdersController(IOrderService orderService, IUnitOfWork unit) : BaseApiController
 {
 
   [HttpPost]
@@ -20,60 +20,22 @@ public class OrdersController(ICartService cartService, IUnitOfWork unit) : Base
   {
     var email = User.GetEmail();
 
-    var cart = await cartService.GetCartAsync(orderDto.CartId);
 
-    if (cart == null) return BadRequest("Cart not found");
+    var order = await orderService.CreateOrderFromCart(
+        orderDto.CartId,
+        orderDto.ShippingAddress,
+        orderDto.PaymentSummary,
+        email
+    );
 
-    if (cart.PaymentIntentId == null) return BadRequest("No payment intent for this order");
-
-    var items = new List<OrderItem>();
-
-    foreach (var item in cart.Items)
+    if (order == null)
     {
-        var productItem = await unit.Repository<Product>().GetByIdAsync(item.ProductId);
-
-        if (productItem == null) return BadRequest("Problem with the order item");
-
-        var itemOrdered = new ProductItemOrdered
-        {
-            ProductId = item.ProductId,
-            ProductName = item.ProductName,
-            PictureUrl = item.PictureUrl
-        };
-
-        var orderItem = new OrderItem
-        {
-            ItemOrdered = itemOrdered,
-            Price = productItem.Price,
-            Quantity = item.Quantity
-        };
-
-        items.Add(orderItem);
+        return BadRequest("Problem creating order. If your card was charged, please contact customer support.");
     }
 
-    var deliveryMethod = await unit.Repository<DeliveryMethod>().GetByIdAsync(orderDto.DeliveryMethodId);
+    return order;
 
-    if (deliveryMethod == null) return BadRequest("No delivery method selected");
 
-    var order = new Order
-    {
-        OrderItems = items,
-        DeliveryMethod = deliveryMethod,
-        ShippingAddress = orderDto.ShippingAddress,
-        Subtotal = items.Sum(x => x.Price * x.Quantity),
-        PaymentSummary = orderDto.PaymentSummary,
-        PaymentIntentId = cart.PaymentIntentId,
-        BuyerEmail = email
-    };
-
-    unit.Repository<Order>().Add(order);
-
-    if (await unit.Complete())
-    {
-        return order;
-    }
-
-    return BadRequest("Problem creating order");
   }
 
 

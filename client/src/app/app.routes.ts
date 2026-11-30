@@ -12,6 +12,8 @@ import { RegisterComponent } from './features/account/register/register.componen
 import { authGuard } from '../core/guards/auth-guard';
 import { emptyCartGuard } from '../core/guards/empty-cart.guard';
 import { paymentIntentResolver } from '../core/resolvers/payment-intent-resolver';
+import { OrdersComponent } from './features/orders.component';
+import { OrderDetailedComponent } from './features/orders/order-detailed/order-detailed.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -22,6 +24,8 @@ export const routes: Routes = [
     resolve: { paymentIntent: paymentIntentResolver }
    },
   { path: 'account/login', component: LoginComponent },
+  { path: 'orders', component: OrdersComponent, canActivate: [authGuard] },
+  { path: 'orders/:id', component: OrderDetailedComponent, canActivate: [authGuard] },
   { path: 'account/register', component: RegisterComponent },
   { path: 'test-error', component: TestErrorComponent },
   { path: 'not-found', component: NotFoundComponent },

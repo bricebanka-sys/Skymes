@@ -50,7 +50,11 @@ IUnitOfWork unit) : IPaymentService
           {
               Amount = amount,
               Currency = "eur",
-              PaymentMethodTypes = ["card"]
+              PaymentMethodTypes = ["card"],
+              Metadata = new Dictionary<string, string>
+              {
+                { "cartId", cart.Id }
+              }
           };
 
           intent = await paymentIntentService.CreateAsync(options);
@@ -64,7 +68,11 @@ IUnitOfWork unit) : IPaymentService
           {
               var options = new PaymentIntentUpdateOptions
               {
-                  Amount = amount
+                  Amount = amount,
+                  Metadata = new Dictionary<string, string>
+                  {
+                    { "cartId", cart.Id }
+                  }
               };
 
               intent = await paymentIntentService.UpdateAsync(cart.PaymentIntentId, options);

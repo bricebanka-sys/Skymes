@@ -1,1 +1,71 @@
-<p>home works!</p>
+<div class="mx-auto mt-30 max-w-6xl space-y-10 px-4 pb-12 sm:space-y-12 sm:px-6 lg:px-8">
+  <!-- Section Héroïque (logique conservée et enrichie) -->
+  <section
+    aria-label="Hero banner"
+    class="relative flex h-80 w-full flex-col items-center justify-center overflow-hidden rounded-2xl shadow-xl sm:h-96 md:h-120"
+  >
+    <img
+      src="/images/hero1.jpg"
+      alt="ski resort image"
+      class="absolute inset-0 h-full w-full object-cover"
+    />
+    <div class="absolute inset-0 bg-linear-to-t from-black/70 via-black/40 to-black/25"></div>
+
+    <div class="relative z-10 mx-4 flex max-w-2xl flex-col items-center justify-center rounded-2xl px-4 text-center sm:mx-8">
+      <span class="mb-2 inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-medium uppercase tracking-wider text-cyan-200 backdrop-blur-sm sm:text-sm">
+        Mountain Gear &amp; Apparel
+      </span>
+
+      <h1 class="my-2 text-3xl font-extrabold tracking-tight text-white drop-shadow sm:my-4 sm:text-5xl md:text-6xl">
+        Welcome to Skymes!
+      </h1>
+
+      <p class="max-w-xl text-sm font-light text-gray-100 sm:text-base md:text-lg">
+        Explore boots, outerwear, and alpine essentials with instant cart sync and secure checkout.
+      </p>
+
+      <div class="mt-6 flex flex-col items-center gap-3 sm:mt-8 sm:flex-row sm:gap-4">
+        <button
+          routerLink="/shop"
+          class="w-full cursor-pointer rounded-2xl border-2 border-white/40 bg-linear-to-r from-blue-600 to-cyan-500 px-6 py-3 text-base font-semibold text-white shadow-md transition hover:from-blue-700 hover:to-cyan-600 sm:w-auto sm:px-8 sm:py-4 sm:text-lg md:text-xl"
+        >
+          Go to shop
+        </button>
+
+        <button
+          routerLink="/orders"
+          class="w-full cursor-pointer rounded-2xl border border-white/50 bg-white/15 px-6 py-3 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/25 sm:w-auto sm:px-6 sm:py-4 sm:text-base"
+        >
+          My orders
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Points forts de l'architecture e-commerce (1 colonne mobile, 3 colonnes tablette/desktop) -->
+  <section aria-label="Store highlights" class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+    <div class="rounded-2xl border border-gray-200 bg-(--mat-sys-surface) p-5 shadow-sm transition hover:shadow-md">
+      <p class="text-xs font-semibold uppercase tracking-wider text-cyan-600">01 · Catalog</p>
+      <h2 class="mt-1 text-lg font-semibold">Curated Ski Equipment</h2>
+      <p class="mt-2 text-sm font-light text-gray-600">
+        Filter products by category and brand, inspect detailed specs, and add items to your cart in one click.
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-gray-200 bg-(--mat-sys-surface) p-5 shadow-sm transition hover:shadow-md">
+      <p class="text-xs font-semibold uppercase tracking-wider text-cyan-600">02 · Persistent Cart</p>
+      <h2 class="mt-1 text-lg font-semibold">Redis-Backed Basket</h2>
+      <p class="mt-2 text-sm font-light text-gray-600">
+        Your selected delivery method and items stay fast and synchronized throughout your checkout journey.
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-gray-200 bg-(--mat-sys-surface) p-5 shadow-sm transition hover:shadow-md sm:col-span-2 lg:col-span-1">
+      <p class="text-xs font-semibold uppercase tracking-wider text-cyan-600">03 · Checkout &amp; Orders</p>
+      <h2 class="mt-1 text-lg font-semibold">Stripe &amp; Order Tracking</h2>
+      <p class="mt-2 text-sm font-light text-gray-600">
+        Pay securely with Stripe and review your order history and full order summary anytime.
+      </p>
+    </div>
+  </section>
+</div>

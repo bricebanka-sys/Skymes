@@ -1,0 +1,49 @@
+<div class="mx-auto mt-6 max-w-6xl px-3 sm:px-6 lg:px-8">
+  <h2 class="mb-6 text-center text-xl font-semibold sm:text-2xl">My orders</h2>
+
+  <div class="flex w-full flex-col">
+    <div class="w-full overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr class="text-xs font-light uppercase tracking-wider text-gray-600 sm:text-sm">
+            <th scope="col" class="whitespace-nowrap px-3 py-3 text-center sm:px-6">Order</th>
+            <th scope="col" class="whitespace-nowrap px-3 py-3 text-left sm:px-6">Date</th>
+            <th scope="col" class="whitespace-nowrap px-3 py-3 text-left sm:px-6">Total</th>
+            <th scope="col" class="whitespace-nowrap px-3 py-3 text-left sm:px-6">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 bg-(--mat-sys-surface)">
+          @for (order of orderService.ordersResource.value(); track order.id) {
+            <tr
+              routerLink="/orders/{{ order.id }}"
+              class="cursor-pointer transition-colors hover:bg-gray-100"
+            >
+              <th
+                scope="row"
+                class="whitespace-nowrap px-3 py-3 text-center font-medium sm:px-6 sm:py-4"
+              >
+                # {{ order.id }}
+              </th>
+              <td class="whitespace-nowrap px-3 py-3 text-left text-sm sm:px-6 sm:py-4">
+                {{ order.orderDate | date: 'medium' }}
+              </td>
+              <td class="whitespace-nowrap px-3 py-3 text-left text-sm font-medium sm:px-6 sm:py-4">
+                {{ order.total | currency }}
+              </td>
+              <td class="whitespace-nowrap px-3 py-3 text-left sm:px-6 sm:py-4">
+                <mat-chip
+                  [ngClass]="{
+                    'bg-green-100! text-green-900!': order.status === 'PaymentReceived',
+                    'bg-amber-100! text-amber-900!': order.status === 'Pending'
+                  }"
+                >
+                  {{ order.status | splitCamelCase }}
+                </mat-chip>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
