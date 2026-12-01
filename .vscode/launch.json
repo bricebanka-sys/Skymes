@@ -25,9 +25,15 @@
         "pipeArgs": [],
         "debuggerPath": "enter the path for the debugger on the target machine, for example ~/vsdbg/vsdbg"
       }
+    },
+    {
+      "name": "Containers: .NET Launch",
+      "type": "docker",
+      "request": "launch",
+      "preLaunchTask": "docker-run: debug",
+      "netCore": {
+        "appProject": "${workspaceFolder}/API/API.csproj"
+      }
     }
-    
-
-
   ]
 }
