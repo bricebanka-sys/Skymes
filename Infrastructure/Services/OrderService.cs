@@ -1,6 +1,7 @@
 using System;
 using Core.Entities;
 using Core.Entities.OrderAggregate;
+using Core.Extensions;
 using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.EntityFrameworkCore;
@@ -66,10 +67,10 @@ public class OrderService(
 
     if (deliveryMethod == null) return null;
 
-    var itemsAmountInCents = items.Sum(x => x.Quantity * (long)(x.Price * 100));
+    var subtotal = Money.ToCents(items.Sum(x => x.Quantity * x.Price));
+    var shippingPrice = Money.ToCents(deliveryMethod.Price);
 
-    var deliveryAmountInCents = (long)(deliveryMethod.Price * 100);
-    var expectedAmount = itemsAmountInCents + deliveryAmountInCents;
+    var expectedAmount = subtotal + shippingPrice;
 
     if (expectedAmount != paidAmountInCents)
     {
@@ -82,7 +83,7 @@ public class OrderService(
         OrderItems = items,
         DeliveryMethod = deliveryMethod,
         ShippingAddress = shippingAddress,
-        Subtotal = items.Sum(x => x.Price * x.Quantity),
+        Subtotal = Money.FromCents(subtotal),
         PaymentSummary = paymentSummary,
         PaymentIntentId = cart.PaymentIntentId,
         BuyerEmail = buyerEmail,

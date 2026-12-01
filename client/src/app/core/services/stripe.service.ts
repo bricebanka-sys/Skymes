@@ -25,13 +25,15 @@ export class StripeService {
     }
   });
 
+  private clientSecret = computed(() => this.cartService.cart()?.clientSecret);
+
   addressElement = signal<StripeAddressElement | undefined>(undefined);
   paymentElement = signal<StripePaymentElement | undefined>(undefined);
 
   private elementsParams = computed(
     () => {
       const stripe = this.stripeResource.value();
-      const clientSecret = this.cartService.cart()?.clientSecret;
+      const clientSecret = this.clientSecret();
 
       if (!stripe || !clientSecret) {
         return undefined;

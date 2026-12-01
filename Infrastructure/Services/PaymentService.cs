@@ -1,5 +1,6 @@
 using System;
 using Core.Entities;
+using Core.Extensions;
 using Core.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Stripe;
@@ -17,14 +18,14 @@ IUnitOfWork unit) : IPaymentService
       var cart = await cartService.GetCartAsync(cartId);
       if (cart is null) return null;
 
-      var shippingPrice = 0m;
+      long shippingPrice = 0;
 
       if (cart.DeliveryMethodId.HasValue)
       {
           var deliveryMethod = await unit.Repository<DeliveryMethod>().GetByIdAsync((int)cart.DeliveryMethodId);
           if (deliveryMethod is null) return null;
 
-          shippingPrice = deliveryMethod.Price;
+          shippingPrice = Money.ToCents(deliveryMethod.Price);
       }
 
       foreach (var item in cart.Items)
@@ -39,10 +40,11 @@ IUnitOfWork unit) : IPaymentService
       }
 
       var paymentIntentService = new PaymentIntentService();
-      PaymentIntent? intent = null;
 
-      var amount = (long)cart.Items.Sum(x => x.Quantity * (x.Price * 100))
-                  + (long)(shippingPrice * 100);
+      var subtotal = Money.ToCents(cart.Items.Sum(x => x.Quantity * x.Price));
+
+
+      var amount = subtotal + shippingPrice;
 
       if (string.IsNullOrEmpty(cart.PaymentIntentId))
       {
@@ -57,7 +59,7 @@ IUnitOfWork unit) : IPaymentService
               }
           };
 
-          intent = await paymentIntentService.CreateAsync(options);
+          var intent = await paymentIntentService.CreateAsync(options);
           cart.PaymentIntentId = intent.Id;
           cart.ClientSecret = intent.ClientSecret;
       }
@@ -75,7 +77,7 @@ IUnitOfWork unit) : IPaymentService
                   }
               };
 
-              intent = await paymentIntentService.UpdateAsync(cart.PaymentIntentId, options);
+              await paymentIntentService.UpdateAsync(cart.PaymentIntentId, options);
           }
           catch (StripeException)
           {
@@ -89,7 +91,7 @@ IUnitOfWork unit) : IPaymentService
                   PaymentMethodTypes = ["card"]
               };
 
-              intent = await paymentIntentService.CreateAsync(createOptions);
+              var intent = await paymentIntentService.CreateAsync(createOptions);
               cart.PaymentIntentId = intent.Id;
               cart.ClientSecret = intent.ClientSecret;
           }
