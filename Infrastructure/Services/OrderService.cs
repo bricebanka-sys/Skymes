@@ -70,13 +70,24 @@ public class OrderService(
     var subtotal = Money.ToCents(items.Sum(x => x.Quantity * x.Price));
     var shippingPrice = Money.ToCents(deliveryMethod.Price);
 
-    var expectedAmount = subtotal + shippingPrice;
+    // La remise est recalculée côté serveur, avec la même fonction que PaymentService
+    StripeConfiguration.ApiKey = config["StripeSettings:SecretKey"];
+
+    var discountedSubtotal = cart.Coupon != null
+        ? await DiscountCalculator.ApplyDiscountAsync(cart.Coupon, subtotal)
+        : subtotal;
+
+    var discountInCents = subtotal - discountedSubtotal;
+    var expectedAmount = discountedSubtotal + shippingPrice;
+
+    Console.WriteLine($"[ORDER] subtotal={subtotal} discounted={discountedSubtotal} shipping={shippingPrice} expected={expectedAmount} paid={paidAmountInCents}");
 
     if (expectedAmount != paidAmountInCents)
     {
         return null;
     }
 
+    
 
     var order = new Order
     {
@@ -84,6 +95,7 @@ public class OrderService(
         DeliveryMethod = deliveryMethod,
         ShippingAddress = shippingAddress,
         Subtotal = Money.FromCents(subtotal),
+        Discount = Money.FromCents(discountInCents),
         PaymentSummary = paymentSummary,
         PaymentIntentId = cart.PaymentIntentId,
         BuyerEmail = buyerEmail,

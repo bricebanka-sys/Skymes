@@ -1,11 +1,11 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
-import { Cart, CartItem } from '../../shared/models/cart';
+import { Cart, CartItem, Coupon } from '../../shared/models/cart';
 import { Product } from '../../shared/models/product';
 import { map } from 'rxjs/internal/operators/map';
 import { CheckoutService } from './checkout.service';
-import { firstValueFrom, tap } from 'rxjs';
+import { firstValueFrom, Observable, tap } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -45,8 +45,18 @@ export class CartService {
     ? this.checkoutService.deliveryMethods().find((x) => x.id === deliveryId)?.price ?? 0
     : 0; 
     
-    // Réduction (fixée à 0 pour l'instant)
-    const discount = 0; 
+    // Réduction issue du coupon du panier (montant fixe ou pourcentage du sous-total)
+    let discount = 0;
+    if (cart.coupon) {
+      if (cart.coupon.amountOff) {
+        discount = cart.coupon.amountOff;
+      } else if (cart.coupon.percentOff) {
+        discount = subtotal * (cart.coupon.percentOff / 100);
+      }
+    }
+
+    // La réduction ne peut jamais dépasser le sous-total (évite un total négatif)
+    discount = Math.min(discount, subtotal);
 
     const total = subtotal + shipping - discount;
 
@@ -67,6 +77,11 @@ export class CartService {
         return cart;
       })
     );   
+  }
+
+  // Validation d'un code promo auprès de l'API
+  applyDiscount(code: string): Observable<Coupon> {
+    return this.http.get<Coupon>(this.baseUrl + 'coupons/' + encodeURIComponent(code.trim()));
   }
 
   // Enregistrement ou mise à jour du panier sur le serveur et mise à jour du signal

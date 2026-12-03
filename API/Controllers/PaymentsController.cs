@@ -119,6 +119,26 @@ public class PaymentsController(
             "Charge {ChargeId} succeeded, but no order could be created",
             charge.Id
         );
+        return;
     }
+
+    var orderTotalInCents = (long)Math.Round(
+        order.GetTotal() * 100,
+        MidpointRounding.AwayFromZero);
+
+    if (orderTotalInCents != charge.Amount)
+    {
+        logger.LogWarning(
+            "Order {OrderId}: total {Expected} cents does not match Stripe charge {Received} cents",
+            order.Id, orderTotalInCents, charge.Amount);
+
+        order.Status = OrderStatus.PaymentMismatch;
+    }
+    else
+    {
+        order.Status = OrderStatus.PaymentReceived;
+    }
+
+    await unit.Complete();
   }
 }

@@ -301,7 +301,8 @@ export class CheckoutComponent {
     return {
       cartId: cart.id,
       shippingAddress,
-      paymentSummary
+      paymentSummary,
+      discount: this.cartService.totals()?.discount
     };
   }
 }

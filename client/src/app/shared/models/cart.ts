@@ -1,12 +1,21 @@
 import { nanoid } from 'nanoid';
 
 
+export type Coupon = {
+  name: string;
+  amountOff?: number;
+  percentOff?: number;
+  promotionCode: string;
+  couponId: string;
+}
+
 export interface CartType {
   id: string;
   items: CartItem[];
   deliveryMethodId?: number;
   paymentIntentId?: string;
   clientSecret?: string;
+  coupon?: Coupon;
 }
 
 
@@ -28,4 +37,5 @@ export class Cart implements CartType {
   deliveryMethodId?: number;
   paymentIntentId?: string;
   clientSecret?: string;
+  coupon?: Coupon;
 }

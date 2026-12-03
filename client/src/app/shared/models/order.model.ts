@@ -11,6 +11,7 @@ export interface Order {
   orderItems: OrderItem[];
   subtotal: number;
   total: number;
+  discount: number;
   status: string;
   paymentIntentId: string;
 }
@@ -43,5 +44,6 @@ export interface OrderItem {
 export interface OrderToCreate {
   cartId: string;
   shippingAddress: ShippingAddress;
+  discount?: number;
   paymentSummary: PaymentSummary;
 }

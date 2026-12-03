@@ -148,7 +148,13 @@ export class StripeService {
       this.http.post<Cart>(`${this.baseUrl}payments/${cart.id}`, {})
     );
 
-      this.cartService.cart.set(updatedCart);
+    this.cartService.cart.set(updatedCart);
+    // Le montant du PaymentIntent a pu changer (coupon appliqué ou retiré) : on resynchronise Stripe Elements
+    try {
+      await this.elementsResource.value()?.fetchUpdates();
+    } catch (error) {
+      console.error('Unable to refresh Stripe Elements:', error);
+    }
 
     return updatedCart;
   }

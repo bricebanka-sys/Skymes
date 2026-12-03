@@ -1,4 +1,3 @@
-using System;
 using Core.Entities.OrderAggregate;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -19,6 +18,9 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         );
 
     builder.Property(x => x.Subtotal)
+        .HasColumnType("decimal(18,2)");
+
+    builder.Property(x => x.Discount)
         .HasColumnType("decimal(18,2)");
 
     builder.HasMany(x => x.OrderItems)

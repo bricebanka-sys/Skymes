@@ -100,7 +100,12 @@
           </div>
           <div class="flex justify-between">
             <dt class="text-gray-500">Discount</dt>
-            <dd class="text-base font-medium text-green-600">-{{ 0 | currency }}</dd>
+            <dd class="text-base font-medium text-green-600">
+              @if (order.discount) {
+                -{{ order.discount | currency }}
+              } @else {
+                {{ 0 | currency }}
+              }</dd>
           </div>
           <div class="flex justify-between">
             <dt class="text-gray-500">Delivery fee</dt>

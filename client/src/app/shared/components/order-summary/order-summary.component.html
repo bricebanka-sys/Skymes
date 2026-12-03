@@ -57,17 +57,40 @@
   </div>
     
   <!-- Section Bon d'achat / Code Promo -->
+  <!-- Section Bon d'achat / Code Promo -->
   <div class="space-y-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-    <form class="flex flex-col gap-3">
+    @if (cartService.cart()?.coupon; as coupon) {
+      <div class="flex items-center justify-between gap-2 rounded-lg bg-green-50 px-3 py-1 text-sm text-green-800">
+        <span class="min-w-0 truncate font-medium">{{ coupon.name }} applied</span>
+        <button mat-icon-button type="button" aria-label="Remove coupon" (click)="removeCouponCode()">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    }
+
+    <form class="flex flex-col gap-3" #form="ngForm" (ngSubmit)="applyCouponCode()">
       <label class="block text-sm font-semibold text-gray-800">Do you have a voucher code?</label>
 
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
-        <mat-label>Voucher Code</mat-label>
-        <input matInput placeholder="Enter your code" autocomplete="off" />
+        <mat-label>Voucher code</mat-label>
+        <input
+          matInput
+          name="code"
+          placeholder="Enter your code"
+          autocomplete="off"
+          [(ngModel)]="code"
+          [disabled]="!!cartService.cart()?.coupon"
+        />
       </mat-form-field>
 
-      <button mat-flat-button color="primary" type="button" class="h-11 w-full font-medium">
-        Apply Code
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        class="h-11 w-full font-medium"
+        [disabled]="!!cartService.cart()?.coupon || !code?.trim()"
+      >
+        Apply code
       </button>
     </form>
   </div>
