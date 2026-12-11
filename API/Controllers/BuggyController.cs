@@ -50,4 +50,23 @@ public class BuggyController : BaseApiController
 
         return Ok($"Hello {name}, your unique identifier is {id}.");
     }
+
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet("admin-secret")]
+    public ActionResult GetAdminSecret()
+    {
+        var name = User.FindFirstValue(ClaimTypes.Name);
+        var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isAdmin = User.IsInRole("Admin");
+        var roles = User.FindFirstValue(ClaimTypes.Role);
+
+        return Ok(new
+        {
+            Name = name,
+            Id = id,
+            IsAdmin = isAdmin,
+            Roles = roles
+        });
+    }
 }

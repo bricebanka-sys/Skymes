@@ -15,5 +15,9 @@ export class OrderService {
     return this.http.post<Order>(`${this.baseUrl}orders`, orderToCreate);
   }
 
+  getOrderDetailed(id: number) {
+    return this.http.get<Order>(`${this.baseUrl}orders/${id}`);
+  }
+
   readonly ordersResource = httpResource<Order[]>(() => `${this.baseUrl}orders`);
 }

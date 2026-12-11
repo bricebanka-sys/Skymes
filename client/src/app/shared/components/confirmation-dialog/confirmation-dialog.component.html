@@ -1,0 +1,25 @@
+<div class="p-4 sm:p-6">
+  <h2 class="mb-3 text-lg font-semibold sm:mb-4">{{ data.title }}</h2>
+  <p class="mb-4 text-sm text-gray-700 sm:text-base">{{ data.message }}</p>
+
+  <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <button
+      type="button"
+      mat-stroked-button
+      color="warn"
+      class="w-full sm:w-auto"
+      (click)="onCancel()"
+    >
+      Cancel
+    </button>
+    <button
+      type="button"
+      mat-flat-button
+      color="primary"
+      class="w-full sm:w-auto"
+      (click)="onConfirm()"
+    >
+      Confirm
+    </button>
+  </div>
+</div>

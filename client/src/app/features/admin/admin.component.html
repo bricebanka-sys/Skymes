@@ -1,0 +1,120 @@
+<div class="min-h-screen bg-white">
+  <mat-tab-group class="bg-white">
+    <mat-tab label="Orders">
+      <div class="mx-auto mt-2 max-w-screen-2xl px-3 sm:px-6 lg:px-8">
+        <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 class="text-xl font-semibold sm:text-2xl">Customer orders</h2>
+
+          <mat-form-field appearance="outline" class="mt-2 w-full sm:mt-0 sm:w-64">
+            <mat-label>Filter by status</mat-label>
+            <mat-select (selectionChange)="onFilterSelect($event)">
+              @for (status of statusOptions; track $index) {
+                <mat-option [value]="status">{{ status }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="p-2 sm:p-4">
+        <div class="mx-auto max-w-screen-2xl overflow-x-auto rounded-lg border border-gray-200">
+          <table mat-table [dataSource]="dataSource" class="min-w-160 w-full bg-white">
+            <!-- Colonne ID -->
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef>ID</th>
+              <td mat-cell *matCellDef="let order">{{ order.id }}</td>
+            </ng-container>
+
+            <!-- Colonne e-mail de l'acheteur -->
+            <ng-container matColumnDef="buyerEmail">
+              <th mat-header-cell *matHeaderCellDef>Buyer email</th>
+              <td mat-cell *matCellDef="let order">{{ order.buyerEmail }}</td>
+            </ng-container>
+
+            <!-- Colonne date -->
+            <ng-container matColumnDef="orderDate">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let order">{{ order.orderDate | date: 'short' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef>Total</th>
+              <td mat-cell *matCellDef="let order">{{ order.total | currency }}</td>
+            </ng-container>
+
+            <!-- Colonne statut -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let order">
+                <span
+                  class="inline-block rounded-full px-2.5 py-0.5 text-xs font-medium"
+                  [class.bg-green-100]="order.status === 'PaymentReceived'"
+                  [class.text-green-900]="order.status === 'PaymentReceived'"
+                  [class.bg-red-100]="order.status === 'PaymentMismatch'"
+                  [class.text-red-900]="order.status === 'PaymentMismatch'"
+                  [class.bg-gray-200]="order.status === 'Refunded'"
+                  [class.text-gray-800]="order.status === 'Refunded'"
+                  [class.bg-amber-100]="order.status === 'Pending'"
+                  [class.text-amber-900]="order.status === 'Pending'"
+                >
+                  {{ order.status }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Colonne action (remboursement) -->
+            <ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef class="text-right">Action</th>
+              <td mat-cell *matCellDef="let order" class="text-right">
+                <button
+                  mat-icon-button
+                  routerLink="/orders/{{ order.id }}"
+                  type="button"
+                  matTooltip="View"
+                  aria-label="View order"
+                  [disabled]="order.status === 'Refunded'"
+                >
+                  <mat-icon color="accent">visibility</mat-icon>
+                </button>
+
+                <button
+                  mat-icon-button                 
+                  type="button"
+                  matTooltip="Refund order"
+                  aria-label="Refund order"
+                  [disabled]="order.status === 'Refunded'"
+                  (click)="openConfirmDialog(order.id)"
+                >
+                  <mat-icon color="warn">undo</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let order; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+
+        <mat-paginator
+          class="mx-auto max-w-screen-2xl"
+          [length]="totalItems"
+          [pageIndex]="orderParams.pageNumber - 1"
+          [pageSize]="orderParams.pageSize"
+          [pageSizeOptions]="[5, 10, 20]"
+          showFirstLastButtons
+          (page)="onPageChange($event)"
+        >
+
+        </mat-paginator>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Catalog">
+      <div class="mx-auto max-w-screen-2xl p-4">Catalog placeholder</div>
+    </mat-tab>
+
+    <mat-tab label="Customer Service">
+      <div class="mx-auto max-w-screen-2xl p-4">Customer Service placeholder</div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

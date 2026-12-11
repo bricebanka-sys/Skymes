@@ -33,6 +33,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         snackbar.error(error.error.message || 'Unauthorized');
       }
 
+      if (error.status === 403) {
+        snackbar.error(error.error.message || 'Forbidden');
+      }
+
       if (error.status === 404) {
         router.navigateByUrl('/not-found');
       }

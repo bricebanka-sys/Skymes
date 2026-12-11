@@ -14,6 +14,14 @@
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="hover:text-primary transition-colors">Home</a>
       <a routerLink="/shop" routerLinkActive="active" class="hover:text-primary transition-colors">Shop</a>
       <a routerLink="/test-error" routerLinkActive="active" class="hover:text-primary transition-colors">Errors</a>
+
+      <a *appIsAdmin
+        routerLink="/admin"
+        routerLinkActive="active"
+        class="hover:text-primary transition-colors"
+      >
+        Admin
+      </a>
     </nav>
 
     <!-- Zone utilisateur (Panier & Auth alignés proprement à droite) -->
@@ -72,6 +80,14 @@
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="hover:text-primary transition-colors">Home</a>
     <a routerLink="/shop" routerLinkActive="active" class="hover:text-primary transition-colors">Shop</a>
     <a routerLink="/test-error" routerLinkActive="active" class="hover:text-primary transition-colors">Errors</a>
+
+    <a
+    routerLink="/admin"
+    routerLinkActive="active"
+    class="inline-flex items-center rounded-md px-2.5 py-1.5 text-xs font-medium sm:text-sm"
+  >
+    Admin
+  </a>
   </nav>
 
   <!-- Barre de progression ancrée précisément sur la bordure inférieure du Header -->

@@ -3,14 +3,38 @@ using System.Reflection;
 using System.Text.Json;
 using Core.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace Infrastructure.Data;
 
 public class StoreContextSeed
 {
 
-  public static async Task SeedAsync(StoreContext context)
+  public static async Task SeedAsync(StoreContext context, UserManager<AppUser> userManager)
     {
+        var adminEmail = "admin@test.com";
+        var user = await userManager.Users.FirstOrDefaultAsync(x => x.UserName == adminEmail);
+
+        if (user == null)
+        {
+            user = new AppUser
+            {
+                UserName = adminEmail,
+                Email = adminEmail
+            };
+
+            var createResult = await userManager.CreateAsync(user, "Pa$$w0rd");
+            if (createResult.Succeeded)
+            {
+                await userManager.AddToRoleAsync(user, "Admin");
+            }
+        }
+        else if (!await userManager.IsInRoleAsync(user, "Admin"))
+        {
+            await userManager.AddToRoleAsync(user, "Admin");
+        }
+
+        
 
         var path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
 

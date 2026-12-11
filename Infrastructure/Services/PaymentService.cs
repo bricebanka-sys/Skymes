@@ -7,13 +7,24 @@ using Stripe;
 
 namespace Infrastructure.Services;
 
-public class PaymentService(IConfiguration config, 
-ICartService cartService, 
-IUnitOfWork unit) : IPaymentService
+public class PaymentService : IPaymentService
 {
+    private readonly IConfiguration config;
+    private readonly ICartService cartService;
+    private readonly IUnitOfWork unit;
+
+    public PaymentService(IConfiguration config, ICartService cartService, IUnitOfWork unit)
+    {
+        this.config = config;
+        this.cartService = cartService;
+        this.unit = unit;
+
+        StripeConfiguration.ApiKey = config["StripeSettings:SecretKey"];
+    }
+
+
   public async Task<ShoppingCart?> CreateOrUpdatePaymentIntent(string cartId)
     {
-        StripeConfiguration.ApiKey = config["StripeSettings:SecretKey"];
 
         var cart = await cartService.GetCartAsync(cartId);
         if (cart is null) return null;
@@ -97,24 +108,6 @@ IUnitOfWork unit) : IPaymentService
         }
     }
 
-    // private static async Task<long> ApplyDiscountAsync(AppCoupon appCoupon, long amount)
-    // {
-    //     var couponService = new Stripe.CouponService();
-    //     var coupon = await couponService.GetAsync(appCoupon.CouponId);
-
-    //     if (coupon.AmountOff.HasValue)
-    //     {
-    //         amount -= Money.ToCents(coupon.AmountOff.Value);
-    //     }
-
-    //     if (coupon.PercentOff.HasValue)
-    //     {
-    //         var discount = amount * (coupon.PercentOff.Value / 100m);
-    //         amount -= (long)Math.Round(discount, MidpointRounding.AwayFromZero);
-    //     }
-
-    //     return Math.Max(0, amount);
-    // }
 
     private static long CalculateSubtotal(ShoppingCart cart)
     {
@@ -149,5 +142,19 @@ IUnitOfWork unit) : IPaymentService
         }
 
         return null;
+    }
+
+
+    public async Task<string> RefundPayment(string paymentIntentId)
+    {
+        var refundOptions = new RefundCreateOptions
+        {
+            PaymentIntent = paymentIntentId
+        };
+
+        var refundService = new RefundService();
+        var result = await refundService.CreateAsync(refundOptions);
+
+        return result.Status;
     }
 }

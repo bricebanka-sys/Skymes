@@ -120,8 +120,8 @@
     </mat-card-content>
 
     <mat-card-actions class="mt-6 flex flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-      <button mat-flat-button routerLink="/orders" class="w-full sm:w-auto">
-        Back to orders
+      <button mat-flat-button (click)="onReturnClick()" class="w-full sm:w-auto">
+        {{ buttonText }}
       </button>
       <button mat-stroked-button routerLink="/shop" class="w-full sm:w-auto">
         Continue shopping

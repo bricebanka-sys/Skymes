@@ -3,6 +3,7 @@ import { HomeComponent } from './features/home/home.component';
 import { authGuard } from '../core/guards/auth-guard';
 import { emptyCartGuard } from '../core/guards/empty-cart.guard';
 import { paymentIntentResolver } from '../core/resolvers/payment-intent-resolver';
+import { adminGuard } from '../core/guards/core/guards/admin-guard';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -20,5 +21,10 @@ export const routes: Routes = [
   { path: 'test-error', loadComponent: () => import('./features/test-error/test-error.component').then(m => m.TestErrorComponent) },
   { path: 'not-found', loadComponent: () => import('./shared/components/not-found/not-found.component').then(m => m.NotFoundComponent)},
   { path: 'server-error', loadComponent: () => import('./shared/components/server-error/server-error.component').then(m => m.ServerErrorComponent) },
+  {
+    path: 'admin',
+    canActivate: [authGuard, adminGuard],
+    loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent)
+  },
   { path: '**', redirectTo: 'not-found', pathMatch: 'full' } // Route joker (wildcard) pour la redirection par défaut
 ];

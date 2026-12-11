@@ -70,7 +70,8 @@ public class AccountController(SignInManager<AppUser> signInManager) : Controlle
         user.FirstName,
         user.LastName,
         user.Email,
-        Address = user.Address.ToDto() // Conversion sécurisée de l'entité en DTO
+        Address = user.Address.ToDto(), // Conversion sécurisée de l'entité en DTO
+        Roles = User.FindFirstValue(ClaimTypes.Role)
     });
   }
   

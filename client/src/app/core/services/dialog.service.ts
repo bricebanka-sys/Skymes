@@ -1,0 +1,22 @@
+import { inject, Injectable } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { firstValueFrom } from 'rxjs';
+import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog/confirmation-dialog.component';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class DialogService {
+
+  private readonly dialog = inject(MatDialog);
+
+  confirm(title: string, message: string) {
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      width: '400px',
+      maxWidth: '95vw',
+      data: { title, message }
+    });
+
+    return firstValueFrom(dialogRef.afterClosed());
+  }
+}

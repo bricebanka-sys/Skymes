@@ -10,6 +10,7 @@ import { AccountService } from '../../core/services/account.service';
 import { MatMenu, MatMenuTrigger } from '@angular/material/menu';
 import { MatDivider } from '@angular/material/divider';
 import { SnackbarService } from '../../core/services/snackbar.service';
+import { IsAdmin } from '../../shared/directives/is-admin';
 
 @Component({
   selector: 'app-header',
@@ -23,7 +24,8 @@ import { SnackbarService } from '../../core/services/snackbar.service';
     MatProgressBar,
     MatMenuTrigger,
     MatMenu,
-    MatDivider
+    MatDivider,
+    IsAdmin
   ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',

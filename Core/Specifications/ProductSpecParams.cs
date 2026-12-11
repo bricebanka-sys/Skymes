@@ -2,7 +2,7 @@ using System;
 
 namespace Core.Specifications;
 
-public class ProductSpecParams
+public class ProductSpecParams : PagingParams
 {
 
     private const int MaxPageSize = 50;
