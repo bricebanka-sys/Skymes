@@ -50,6 +50,8 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(config =>
 // Enregistrement du service de panier en tant que Singleton
 builder.Services.AddSingleton<ICartService, CartService>();
 
+builder.Services.AddSingleton<IResponseCacheService, ResponseCacheService>();
+
 // Ajout de l'authentification et de l'identité
 builder.Services.AddAuthorization();
 builder.Services.AddIdentityApiEndpoints<AppUser>()
