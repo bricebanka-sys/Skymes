@@ -67,8 +67,22 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.HttpOnly = true;
-    options.Cookie.SameSite = SameSiteMode.None;
+    // Lax : le front appelle l'API en same-origin (proxy /api) ; compatible iOS Safari
+    options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.SlidingExpiration = true;
+
+    // API : renvoyer 401/403 au lieu d'une redirection 302 vers /Account/Login
+    options.Events.OnRedirectToLogin = ctx =>
+    {
+        ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
 });
 
 var app = builder.Build();
@@ -96,6 +110,11 @@ var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<st
 // Configuration CORS spécifique pour autoriser Angular (ports 4200 en HTTP et HTTPS)
 app.UseCors(x => x.AllowAnyHeader().AllowAnyMethod().AllowCredentials()
     .WithOrigins(corsOrigins));
+
+
+app.UseAuthentication();
+app.UseAuthorization();
+
 
 app.MapControllers();
 

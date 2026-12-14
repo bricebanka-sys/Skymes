@@ -58,6 +58,10 @@ public class AccountController(SignInManager<AppUser> signInManager) : Controlle
   [HttpGet("user-info")]
   public async Task<ActionResult> GetUserInfo()
   {
+
+     // Empêche Safari/iOS de mettre en cache la réponse (204 ou utilisateur)
+    Response.Headers.CacheControl = "no-store, no-cache, max-age=0";
+    Response.Headers.Pragma = "no-cache";
     // Si l'utilisateur n'est pas authentifié, on retourne un contenu vide (évite les erreurs 401 dans la console du navigateur)
     if (User.Identity?.IsAuthenticated == false) return NoContent();
 

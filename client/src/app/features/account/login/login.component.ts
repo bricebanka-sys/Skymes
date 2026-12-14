@@ -48,11 +48,18 @@ export class LoginComponent {
 
     this.accountService.login(this.loginModel()).subscribe({
       next: () => {
-
-        this.loading.set(false)
-        // Recharge les informations utilisateur et redirige vers la boutique
-        this.accountService.userResource.reload();
-        void this.router.navigateByUrl(this.redirectUrl);
+        // Récupère l'utilisateur connecté (met à jour userResource) AVANT de naviguer
+        this.accountService.getUserInfo().subscribe({
+          next: (user) => {
+            this.loading.set(false);
+            if (user) {
+              void this.router.navigateByUrl(this.redirectUrl);
+            }
+          },
+          error: () => {
+            this.loading.set(false);
+          }
+        });
       },
       // Désactive le chargement pour permettre à l'utilisateur de corriger ses identifiants et réessayer
       error: () => {
