@@ -32,10 +32,7 @@
       return this.http.get<User>(`${this.baseUrl}account/user-info`, {
         withCredentials: true
       }).pipe(
-        tap(user => {
-          // 204 => body null : ne pas écraser la ressource avec une valeur vide
-          if (user) this.userResource.set(user);
-        })
+        tap(user => this.userResource.set(user))
       );
     }
 
@@ -56,9 +53,7 @@
     public logout() {
       return this.http.post(`${this.baseUrl}account/logout`, {}, {
         withCredentials: true
-      }).pipe(
-        tap(() => this.userResource.set(undefined))
-      );
+      });
     }
 
     // Méthode de mise à jour de l'adresse de livraison
