@@ -73,6 +73,16 @@ builder.Services.ConfigureApplicationCookie(options =>
 var app = builder.Build();
 
 
+// Prise en compte des en-têtes transmis par le proxy Render (schéma HTTPS et IP d'origine)
+var forwardedOptions = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+forwardedOptions.KnownIPNetworks.Clear();
+forwardedOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedOptions);
+
+
 
 // Pipeline de requêtes HTTP
 app.UseMiddleware<ExceptionMiddleware>();
