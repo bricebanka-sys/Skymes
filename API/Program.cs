@@ -65,6 +65,7 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 // Configuration du cookie d'application (pour Identity / cookie auth)
 builder.Services.ConfigureApplicationCookie(options =>
 {
+    options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.None;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });

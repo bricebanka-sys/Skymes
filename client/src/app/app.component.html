@@ -1,9 +1,13 @@
 
-<!-- En-tête global de l'application -->
-<app-header></app-header>
+<div class="flex min-h-screen flex-col bg-white">
+  <!-- En-tête global de l'application -->
+  <app-header></app-header>
 
+  <div class="container mx-auto mt-28 flex-1 px-3 sm:px-6 lg:px-8">
+    <!-- Emplacement dynamique injecté par le routeur selon l'URL active -->
+    <router-outlet></router-outlet>
+  </div>
 
-<div class="container mt-28">
-  <!-- Emplacement dynamique injecté par le routeur selon l'URL active -->
-  <router-outlet></router-outlet>
+  <!-- Pied de page global responsive -->
+  <app-footer></app-footer>
 </div>

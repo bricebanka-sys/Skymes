@@ -39,17 +39,21 @@
     public login(values: any) {
       let params = new HttpParams().append('useCookies', 'true');
       
-      return this.http.post<User>(`${this.baseUrl}login`, values, {params});
+      return this.http.post<User>(`${this.baseUrl}login`, values, {params, withCredentials: true});
     }
 
     // Méthode d'enregistrement (les utilisateurs anonymes n'ont pas besoin de credentials spécifiques)
     public register(values: any) {
-      return this.http.post(`${this.baseUrl}account/register`, values);
+      return this.http.post(`${this.baseUrl}account/register`, values, {
+        withCredentials: true
+      });
     }
 
     // Méthode de déconnexion (nécessite withCredentials pour purger le cookie côté serveur/navigateur)
     public logout() {
-      return this.http.post(`${this.baseUrl}account/logout`, {});
+      return this.http.post(`${this.baseUrl}account/logout`, {}, {
+        withCredentials: true
+      });
     }
 
     // Méthode de mise à jour de l'adresse de livraison
